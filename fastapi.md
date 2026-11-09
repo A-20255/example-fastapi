@@ -144,6 +144,15 @@ python -c "import secrets; print(secrets.token_hex(32))"
 ---
 https://www.jwt.io/
 
+---
+{
+    "email": "abcabccc@gmail.com",
+    "password": "password123"
+}
+
+---
+Environment-> postman
+
 
 ---
 source venv/bin/activate
