@@ -14,7 +14,7 @@ oauth_scheme = OAuth2PasswordBearer(tokenUrl='login')
 
 SECRET_KEY = "32be8f8702fd8e5a145d9f52b8a6dcfec9f6e12371e6953aac59b121c32fd492"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+ACCESS_TOKEN_EXPIRE_MINUTES = 100
 
 def Create_access_token(data: dict):
     to_encode = data.copy()   
