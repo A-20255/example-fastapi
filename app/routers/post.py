@@ -36,9 +36,7 @@ def create_posts(post: schemas.PostCreate, db: Session = Depends(get_db), curren
 # 
 
     # conn.commit();
-
-    print(current_user.email)
-    new_post = models.Post(**post.model_dump())
+    new_post = models.Post(owner_id=current_user.id, **post.model_dump())
 
     db.add(new_post)
 
@@ -95,13 +93,14 @@ def delete_post(id: int, db: Session = Depends(get_db), current_user: int = Depe
     # deleted_post = cursor.fetchone()
 
     #  conn.commit()
-
     post  = db.query(models.Post).filter(models.Post.id == id)
 
     if post.first() == None:
-
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"post with id: {id} does not exist")
 
+    if post.owner_id != oauth2.get_current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="now authorized to perform requested action.")
+    
     post.delete(synchronize_session=False)
 
     db.commit()
@@ -128,7 +127,9 @@ def update_post(id: int, updated_post: schemas.PostCreate, db: Session = Depends
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
 
                             detail=f"post with id: {id} does not exist")
-
+    if post.owner_id != oauth2.get_current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="now authorized to perform requested action.")
+    
     post_query.update(updated_post.model_dump(), synchronize_session=False)
 
     db.commit()
