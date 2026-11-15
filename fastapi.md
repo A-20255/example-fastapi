@@ -153,6 +153,16 @@ https://www.jwt.io/
 ---
 Environment-> postman
 
+---
+- mån 15min
+- tis 15min
+- ons 60min
+- tor 15min
+- fre 60min
+- lör -min
+- sön -60min
+* = 8:39 + 3:45-> minst 11:00
+
 
 ---
 source venv/bin/activate
