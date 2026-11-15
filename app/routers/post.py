@@ -18,7 +18,6 @@ def get_posts(db: Session = Depends(get_db), current_user: int = Depends(oauth2.
     # posts = cursor.fetchall()
 
     posts = db.query(models.Post).all()
-
     return posts
 
 
@@ -74,6 +73,9 @@ def get_post(id: int, db: Session = Depends(get_db), current_user: int = Depends
 
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"post with id: {id} was not found")
 
+    # if post.owner_id != current_user.id:
+            # raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                #  detail="now authorized to perform requested action.")
     return post
 
 
@@ -93,15 +95,20 @@ def delete_post(id: int, db: Session = Depends(get_db), current_user: int = Depe
     # deleted_post = cursor.fetchone()
 
     #  conn.commit()
-    post  = db.query(models.Post).filter(models.Post.id == id)
 
-    if post.first() == None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"post with id: {id} does not exist")
+    post_query  = db.query(models.Post).filter(models.Post.id == id)
 
-    if post.owner_id != oauth2.get_current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="now authorized to perform requested action.")
+    post = post_query.first()
+
+    if post == None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                             detail=f"post with id: {id} does not exist")
+
+    if post.owner_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                             detail="now authorized to perform requested action.")
     
-    post.delete(synchronize_session=False)
+    post_query.delete(synchronize_session=False)
 
     db.commit()
 
@@ -127,7 +134,7 @@ def update_post(id: int, updated_post: schemas.PostCreate, db: Session = Depends
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
 
                             detail=f"post with id: {id} does not exist")
-    if post.owner_id != oauth2.get_current_user.id:
+    if post.owner_id != current_user.id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="now authorized to perform requested action.")
     
     post_query.update(updated_post.model_dump(), synchronize_session=False)

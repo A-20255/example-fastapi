@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from datetime import datetime
 from typing import Optional
 
@@ -12,25 +12,32 @@ class PostBase(BaseModel):
 class PostCreate(PostBase):
     pass 
 
-class Post(PostBase):
-    id: int
-    created_at: datetime
-    owner_id: int
-
-    class Config:
-        orm_mode = True
-
-class UserCreate(BaseModel):
-    email: EmailStr
-    password: str
-
 class UserOut(BaseModel):
     id: int
     email: EmailStr
     created_at: datetime
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
+
+    # class Config:
+        # orm_mode = True
+
+
+class Post(PostBase):
+    id: int
+    created_at: datetime
+    owner_id: int
+    owner: UserOut
+
+    model_config = ConfigDict(from_attributes=True)
+
+    # class Config:
+        # orm_mode = True
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+
 
 class UserLogin(BaseModel):
     email: EmailStr
