@@ -145,16 +145,22 @@ python -c "import secrets; print(secrets.token_hex(32))"
 https://www.jwt.io/
 
 ---
+```bash
 {
     "email": "abcabccc@gmail.com",
     "password": "password123"
 }
-
+```
 ---
 Environment-> postman
 
 ---
-- mån 15min
+- nedan avnänds när man vill använda postgres library istället för sqlalchemy
+- psycopg2 är Python-bibliotek (databasdrivrutin) som sköter kommumnikation med PostgreSQL
+
+
+---
+- <span style="color:green"> mån 15min </span>
 - tis 15min
 - ons 60min
 - tor 15min
@@ -171,3 +177,4 @@ univcorn app.main:app --reload
 postman
 pgadmin
 secret1234 - > bara för postgres
+  
