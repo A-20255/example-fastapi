@@ -158,6 +158,10 @@ Environment-> postman
 - nedan avnänds när man vill använda postgres library istället för sqlalchemy
 - psycopg2 är Python-bibliotek (databasdrivrutin) som sköter kommumnikation med PostgreSQL
 
+---
+- Environment variable (istället hardcoding) that you configure on a computer.
+
+
 
 ---
 - <span style="color:green"> mån 15min </span>
@@ -168,6 +172,8 @@ Environment-> postman
 - lör -min
 - sön -60min
 * = 8:39 + 3:45-> minst 11:00
+* 3.5 timmar per vecka är ett måste
+
 
 
 ---
