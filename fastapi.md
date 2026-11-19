@@ -161,6 +161,9 @@ Environment-> postman
 ---
 - Environment variable (istället hardcoding) that you configure on a computer.
 
+---
+- Composite Keys-> spans multiple columns.
+
 
 
 ---
