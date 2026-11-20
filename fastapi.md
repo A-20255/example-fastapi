@@ -164,6 +164,9 @@ Environment-> postman
 ---
 - Composite Keys-> spans multiple columns.
 
+---
+posts 31 33 34 37 39 41 43
+users 6 9 10 11 12 13 14 15 16 17 2
 
 
 ---
