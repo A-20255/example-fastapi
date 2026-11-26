@@ -171,6 +171,9 @@ postgres tutorial -> google
 users 6 9 10 11 12 13 14 15 16 17 2
 posts 31 33 34 37 39 41 43
 
+---
+Alembic
+https://alembic.sqlalchemy.org/en/latest/
 
 
 ---
