@@ -175,6 +175,8 @@ posts 31 33 34 37 39 41 43
 Alembic
 https://alembic.sqlalchemy.org/en/latest/
 
+---
+corse policy
 
 ---
 - <span style="color:green"> mån 15min </span>
