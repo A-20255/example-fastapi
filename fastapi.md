@@ -176,7 +176,8 @@ Alembic
 https://alembic.sqlalchemy.org/en/latest/
 
 ---
-corse policy
+- cors policy
+- CORS -> Cross Origin Resource Sharing
 
 ---
 - <span style="color:green"> mån 15min </span>
