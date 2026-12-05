@@ -178,6 +178,12 @@ https://alembic.sqlalchemy.org/en/latest/
 ---
 - cors policy
 - CORS -> Cross Origin Resource Sharing
+* CORS allows you to make req from a web browser on one domain to a server on a diff domian.
+* by def our API will only allow web browsers running on the same domain as our server to make req to it.
+
+- origin (protokoll: https:// + domian: min-sida.se + port: 8000)
+
+
 
 ---
 - <span style="color:green"> mån 15min </span>
