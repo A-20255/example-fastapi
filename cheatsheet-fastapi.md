@@ -1,208 +1,141 @@
-* Alembic -> python-verktyg
-* SQLAlchemy -> python-bibiotek
+# Cheatsheet: FastAPI, Databas & Säkerhet
 
-Deplopyment:
-* Ubuntu 
-* Heroku
+Kursmaterial baserat på [Sanjeev Thiyagarajans FastAPI-kurs](https://github.com).
 
 ---
-## FastAPI är ett ramverk (framework):
-* verktyget och kodbiblioteket du använder i Python för att bygga  själva API:et och bestämma vad som ska hända på backend.
 
-## Postman är ett testverktyg:
-* det är ett separat program (eller webbsida) som du använder för att testa  ditt API.
-med postman kan du enkelt skicka alla typer av signaler (som GET, POST, PUT, DELETE) till din Python-kod för att se att din backend svarar rätt.
+## 1. Grundbegrepp & Arkitektur
 
+* **FastAPI (Ramverk):** Verktyget och kodbiblioteket i Python som används för att bygga själva API:et och styra backend-logiken. Byggt från grunden för att automatiskt följa **OpenAPI-standarden**.
+* **Postman (Testverktyg):** Separat program för att skicka HTTP-anrop (`GET`, `POST`, `PUT`, `DELETE`) till ditt API och verifiera svaren.
+  * **Postman Environments:** Används för att spara återanvändbara variabler (t.ex. `{{URL}}` och `{{TOKEN}}`).
+* **Pydantic:** Externt Python-bibliotek för datavalidering och fältkontroll (t.ex. att `age` måste vara en siffra).
+  * *Viktigt:* I äldre kod används `.dict()`, men i moderna Pydantic-versioner används `.model_dump()`.
+* **`venv`:** Virtuell miljö för att isolera projektets Python-paket från resten av systemet.
+* **`__init__.py`:** Gör att en mapp hanteras som ett Python-paket (*implicit namespace package*).
 
-FastAPI-ramverk är byggt från grunden att automatisk följa OpenAPI-standarden. 
+### Viktiga portar & dokumentation
+* **Port `8000`:** Porten där FastAPI-servern och Postman kommunicerar.
+* **Port `5432`:** Standardporten för PostgreSQL och pgAdmin.
+* **Interaktiv API-dokumentation:**
+  * Swagger UI: `http://127.0.0`
+  * ReDoc: `http://127.0.0`
 
----
-pydantic -> extern python-bibliotek som används för datavalidering och fältkontroll. t.ex age är sifra etc.
+### CRUD-operationer & HTTP-metoder
 
-
----
-* videon använder han metode .dict() som är från pydantic men det nya är .model_dump()
-
-
----
-* p 8000 dörren som postman använder.
-* p 5432 dörren som python och pgadmin använder.
-
-
----
-* C reate -> POST -> /posts -> @app.post("/posts")
-
-* R ead -> GET /posts/:id -> @app.get("posts/{id}")
-        -> GET /posts -> @app.get("/posts")
-* U pdate -> PUT/PATCH -> /posts/:id -> @app.get("/posts/{id}")
-
-* D elete -> DELETE -> /posts/:id -> @app.delete("/posts/{id}")
-
-* [https://github.com/Sanjeev-Thiyagarajan/fastapi-course]
-
-* HTTP status code
-
-* http:127.0.0.1:8000/docs
-* http:127.0.0.1:8000/redocs
+| Operation | HTTP-metod | Endpoint | FastAPI-dekoratör |
+| :--- | :--- | :--- | :--- |
+| **Create** | `POST` | `/posts` | `@app.post("/posts")` |
+| **Read (alla)** | `GET` | `/posts` | `@app.get("/posts")` |
+| **Read (en)** | `GET` | `/posts/{id}` | `@app.get("/posts/{id}")` |
+| **Update** | `PUT` / `PATCH` | `/posts/{id}` | `@app.put("/posts/{id}")` |
+| **Delete** | `DELETE` | `/posts/{id}` | `@app.delete("/posts/{id}")` |
 
 ---
-user -> DBMS -> DB
+
+## 2. Projektstruktur (Separation of Concerns)
+
+Ett modernt API-projekt delas upp i fyra huvudkategorier för att hålla koden ren och underhållbar:
+
+1. **Konfiguration & Infrastruktur (`database.py`):** Sätter upp kopplingar och grundregler till externa system (t.ex. `engine` och `SessionLocal` mot PostgreSQL).
+2. **Modeller & Datastrukturer (`models.py`):** Definierar hur databastabellerna och kolumnerna ser ut i Python (t.ex. `class Post(Base)`). Innehåller ingen affärslogik.
+3. **Logik & Endpoints (`main.py` & `routers/`):** Appens hjärna som tar emot anrop, styr flödet, hanterar säkerhet och returnerar svar.
+4. **Validering & Scheman (`schemas.py`):** Vakterna som kontrollerar att inkommande och utgående data följer rätt format via Pydantic-modeller.
+
+### Tre principer för databaskopplingar
+* **Låna och lämna tillbaka:** Öppna anslutningen, utför databasjobbet och stäng den direkt.
+* **Separation of Concerns:** Håll `main.py` ren från databas- och valideringsdetaljer.
+* **Dependencies (`Depends`):** Låt FastAPI injicera databassessioner och användarautentisering automatiskt per anrop.
 
 ---
- * [basic module usage- psycopg- DB adapter(drivrutin)][https://www.psycopg.org/psycopg3/docs/basic/usage.html]
 
-* [https://docs.sqlalchemy.org/en/21/orm/session.html]
+## 3. Databas, SQL & ORM
 
+* **Flöde (Traditionell SQL):** `User -> FastAPI -> SQL -> DBMS -> DB`
+* **Flöde (Med ORM):** `FastAPI -> Python -> ORM (SQLAlchemy) -> Drivrutin (psycopg) -> SQL -> DB`
 
+### Verktyg & Bibliotek
+* **SQLAlchemy (ORM):** Låter dig definiera databastabeller som Python-klasser och skriva databasfrågor helt i Python utan rå SQL. Fristående bibliotek utan direkt koppling till FastAPI.
+  * Dokumentation: [SQLAlchemy Session](https://sqlalchemy.org)
+* **psycopg / psycopg2:** Databasdrivrutinen (DB-adapter) som sköter kommunikationen mellan Python och PostgreSQL.
+  * Dokumentation: [Psycopg Basic Usage](https://psycopg.org)
+* **Alembic:** Verktyg för databasmigreringar tillsammans med SQLAlchemy. Låter dig ändra tabeller och kolumner stegvis utan att radera databasen.
+  * Dokumentation: [Alembic Documentation](https://sqlalchemy.org)
+* **Composite Keys:** En primärnyckel som spänner över två eller flera kolumner tillsammans för att garantera unika rader.
 
----
-SQL-injection
-# GÖR INTE DETTA! LIVSFARLIGT!
+### Skydd mot SQL Injection
+Använd **aldrig** Python f-strings för att bygga SQL-frågor. Använd alltid parametriserade frågor (`%s`) så att drivrutinen sanerar indatan:
+
+```python
+# GÖR INTE DETTA! (Sårbar för SQL Injection)
 cursor.execute(f"INSERT INTO posts (title, content, published) VALUES ('{post.title}', '{post.content}', {post.published})")
 
-* det säkra sätet
-cursor.execute("""INSERT INTO posts (title, content, published) VALUES (%s, %s, %s)""", 
-               (post.title, post.content, post.published)
-
-        
-Object Relational Mapper(ORM)
-
-* Traditional
-FastAPI <-SQL-> DB
-FastAPI <-Python->ORM<-psycopg-SQl->
-
-**ORM**
-istead of manually defining tables in postgres, we can define our tables as python models.
-
-queries can be made exclusively through python code. No SQL is necessary.
-
-* SQLALCHEMY -> ORM-verktyg
-* SQLALCHEMY standalone library and has no association with FastAPI.
-
-* tre viktigaste pinciperna man ska ta med sig:
-- låna och lämna tillbaka (anslutningen)
-- separation of concerns (Håll main.py ren)
-- dependencies (depends)
-
-* kort sagt: öppna, gör jobbet, stäng direkt.
-
-
----
-* övergripande delas ett modernt API-projekt upp i fyra huvudkategorier för att uppnå en ren separation of concerns.
-
-1. Konfiguration & infrastruktur (verktygslådan)
-- vad det gör: sätter upp kopplingar och grundregler till externa system (som min PostgreSQL-DB). Det gör inget aktivt, utan skapar bara verktygen.
-- I mitt projekt: database.py (skapar engine, SessionLocal).
-
-2. Modeller & Datastrukturer (Riktiningarna)
-- vad det gör: beskriver hur data ser ut och hur den ska lagras. denna kategori innehåller inga funktioner eller logik, utan är bara rena definitioner av dina tabeller och objekt. 
-- I mitt projekt: models.py (skapar class Post(Base) med kolumner.
-
-3. Logik & Endpoints (Dirigenten)
-- vad det gör: ter emot anrop från användaren (Postman), styr flödet, kollar säkerhet och bestämmer vad som ska skickas tillbaka. det är appens hjärna.
-- I mitt projekt: main.py (innehåller dina @app.get och @app.post).
-
-4. Validering & Scheman (Vakterna)
-- vad det gör: kontrollerar att den data anvädnaren skickar in i ditt API är korrekt innan den släpps in i systemet (t.ex. att en e-postadress faktiskt innehålelr ett @).
-- I mitt projekt: schemas.py (med Pydantic-modeller, somm förelasaren kommer till lite senare i kursen!). 
-
-* __init__.py -> implicit namespace package
-* sessionmake -> global scope
-
----
-* venv -> isolera
-
----
-* JWT Token -> tre delar
-- header -> algorithm & token type
-        - agl: Hs256,
-        - type: JwT
-- Payload -> 
-        - name: john doe,
-- Verify Signature: 
-        - HMACSHA256 -> 
-                - base64UrlEncode(header) + baser64UrlEncode(payload) + secret(your-256-bit-secret)
-
-![Purpose of Signature](<./bilder/signature.png>)
-
----
-* olika tekniker:
-1. FastAPI (för att ta emot anropet och skicka HTTP-felkoder)
-2. Pydantic/Schemas (för att validera datan som skickas in)
-3. SQLAlchemy/Models (för att prata med databasen)
-4. PostgreSQL (själva databasen där användarna ligger)
-5. Säkerhet (lösenordshashning och JWT-tokens som kommer härnäst)
-
-
----
-FastAPI dokumentation är uppdaterad och rekommenderar PyJWT istället för python-jose nuförtiden.
-
-* Detta kommando skapar en egen nyckel i Python:
-```bash
-python -c "import secrets; print(secrets.token_hex(32))"
-``` 
----
-https://www.jwt.io/
-
----
-```bash
-{
-    "email": "abcabccc@gmail.com",
-    "password": "password123"
-}
+# GÖR SÅ HÄR (Säkert sätt med parametrisering)
+cursor.execute(
+    """INSERT INTO posts (title, content, published) VALUES (%s, %s, %s)""",
+    (post.title, post.content, post.published)
+)
 ```
----
-Environment-> postman
 
 ---
-- nedan avnänds när man vill använda postgres library istället för sqlalchemy
-- psycopg2 är Python-bibliotek (databasdrivrutin) som sköter kommumnikation med PostgreSQL
+
+## 4. Autentisering & JWT (JSON Web Tokens)
+
+När en användare loggar in samarbetar fem lager: **FastAPI** (tar emot anrop) → **Pydantic** (validerar indata) → **SQLAlchemy** (hämtar användare) → **PostgreSQL** (lagrar data) → **Säkerhet** (verifierar hashat lösenord och skapar JWT).
+
+* **Bibliotek:** Använd `PyJWT` (rekommenderas av FastAPI istället för äldre `python-jose`).
+* **Debugger:** Testa och avkoda tokens via [jwt.io](https://jwt.io).
+* **Generera en säker hemlig nyckel (Secret Key) i terminalen:**
+  ```bash
+  python -c "import secrets; print(secrets.token_hex(32))"
+  ```
+
+### En JWT-token består av tre delar:
+1. **Header:** Anger algoritm och tokentyp (`"alg": "HS256"`, `"typ": "JWT"`).
+2. **Payload:** Innehåller datan/claims (t.ex. `user_id` eller `name`). *Obs: Känslig data ska aldrig ligga här eftersom den bara är Base64-kodad.*
+3. **Verify Signature:** Skapas genom att signera `base64UrlEncode(header) + "." + base64UrlEncode(payload)` med din hemliga nyckel (`SECRET_KEY`).
+
+![Purpose of Signature](./bilder/signature.png)
 
 ---
-- Environment variable (istället hardcoding) that you configure on a computer.
+
+## 5. Miljövariabler & CORS
+
+### Miljövariabler (`.env`)
+Spara aldrig lösenord, databasuppgifter eller `SECRET_KEY` hårdkodade i koden. Lägg dem i en `.env`-fil som är exkluderad i `.gitignore`:
+
+```env
+DATABASE_HOSTNAME=localhost
+DATABASE_PORT=5432
+DATABASE_PASSWORD=ditt_losenord
+DATABASE_NAME=fastapi
+DATABASE_USERNAME=postgres
+SECRET_KEY=din_genererade_64_teckens_nyckel
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+```
+
+### CORS (Cross-Origin Resource Sharing)
+* **Vad det är:** En säkerhetsspärr i webbläsaren. Som standard tillåter API:et bara anrop från webbsidor på *exakt samma domän*. CORS låter dig godkänna anrop från andra domäner (t.ex. din frontend).
+* **Vad en Origin är:** Protokoll (`https://`) + Domän (`min-sida.se`) + Port (`:8000`).
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],  # Godkända domäner
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
 
 ---
-- Composite Keys-> spans multiple columns.
+
+## 6. Deployment
+* **Miljöer:** Ubuntu (VPS/egen server) och Heroku (PaaS).
 
 ---
-postgres tutorial -> google
-
----
-users 6 9 10 11 12 13 14 15 16 17 2
-posts 31 33 34 37 39 41 43
-
----
-Alembic
-https://alembic.sqlalchemy.org/en/latest/
-
----
-- cors policy
-- CORS -> Cross Origin Resource Sharing
-* CORS allows you to make req from a web browser on one domain to a server on a diff domian.
-* by def our API will only allow web browsers running on the same domain as our server to make req to it.
-
-- origin (protokoll: https:// + domian: min-sida.se + port: 8000)
-
-
-
----
-- <span style="color:green"> mån 15min </span>
-- tis 15min
-- ons 60min
-- tor 15min
-- fre 60min
-- lör -min
-- sön -60min
-* = 8:39 + 3:45-> minst 11:00
-* 3.5 timmar per vecka är ett måste
-
-
-
----
-source venv/bin/activate
-uvicorn main:app --reload
-univcorn app.main:app --reload
-postman
-pgadmin
-secret1234 - > bara för postgres
-  
+**Heroku** är en molnplattform (PaaS- platform as a service) där man kan lägga upp och köra sin webbapp eller sitt API publikt på nätet utan att behöva sköta en egen server.
+* Heroku är inte gratis längre, så använd Render.com
