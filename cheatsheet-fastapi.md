@@ -139,3 +139,4 @@ app.add_middleware(
 ---
 **Heroku** är en molnplattform (PaaS- platform as a service) där man kan lägga upp och köra sin webbapp eller sitt API publikt på nätet utan att behöva sköta en egen server.
 * Heroku är inte gratis längre, så använd Render.com
+* Render-upplägget
