@@ -140,3 +140,13 @@ app.add_middleware(
 **Heroku** är en molnplattform (PaaS- platform as a service) där man kan lägga upp och köra sin webbapp eller sitt API publikt på nätet utan att behöva sköta en egen server.
 * Heroku är inte gratis längre, så använd Render.com
 * Render-upplägget
+- heroku vet inte hur startar vår program så vi
+- startar en fil -> Procfile
+- git add --all
+- git commit -m "added procfile"
+- git push roigin main
+- git push herku main
+- heroku logs
+- git add -all (add.) -> git commit -m "comment" -> git push origin main
+
+
