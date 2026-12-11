@@ -150,3 +150,11 @@ app.add_middleware(
 - git add -all (add.) -> git commit -m "comment" -> git push origin main
 
 
+---
+* In i digitalocean
+- Internet (HTTPS) -> Nginx -> Gunicorn [ Worker 1 (FastAPI), Worker 2 (FastAPI), ...] -> PostgreSQL
+
+* Namecheap -> domänregistrator
+* Certbot -> verktyg som automatisk skaffar och installerar SSL/TLS-certifikat (från Let's Encrypt) på din server så att ditt API kan nås säkert via HTTPS.
+
+
