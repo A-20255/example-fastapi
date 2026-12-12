@@ -157,4 +157,8 @@ app.add_middleware(
 * Namecheap -> domänregistrator
 * Certbot -> verktyg som automatisk skaffar och installerar SSL/TLS-certifikat (från Let's Encrypt) på din server så att ditt API kan nås säkert via HTTPS.
 
+---
+* lite förklaring att vad händer på render.
+
+
 
